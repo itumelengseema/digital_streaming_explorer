@@ -1,0 +1,25 @@
+# Enforce consistent line endings
+* text=auto eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts
+*.sh text eol=lf
+
+# Binary images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+
+# Binary fonts
+*.ttf binary
+*.otf binary
+
+# Binary archives
+*.zip binary
+*.jar binary
