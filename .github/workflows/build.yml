@@ -1,4 +1,3 @@
-
 name: Build Validation
 
 on:
@@ -24,10 +23,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  configure:
+    name: Resolve Build Configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      flavor: ${{ steps.config.outputs.flavor }}
+      release_build: ${{ steps.config.outputs.release_build }}
+
+    steps:
+      - name: Determine application flavor
+        id: config
+        env:
+          TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: |
+          case "$TARGET_BRANCH" in
+            integration)
+              FLAVOR=development
+              RELEASE_BUILD=false
+              ;;
+            staging)
+              FLAVOR=staging
+              RELEASE_BUILD=true
+              ;;
+            main)
+              FLAVOR=production
+              RELEASE_BUILD=true
+              ;;
+            *)
+              echo "Unsupported branch: $TARGET_BRANCH"
+              exit 1
+              ;;
+          esac
+
+          echo "flavor=$FLAVOR" >> "$GITHUB_OUTPUT"
+          echo "release_build=$RELEASE_BUILD" >> "$GITHUB_OUTPUT"
+
+          echo "Target branch: $TARGET_BRANCH"
+          echo "Selected flavor: $FLAVOR"
+
   android:
     name: Android Build
+    needs: configure
     runs-on: ubuntu-latest
     timeout-minutes: 30
+
+    env:
+      FLAVOR: ${{ needs.configure.outputs.flavor }}
 
     steps:
       - name: Checkout repository
@@ -55,46 +98,50 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: Build Android APK
-        run: flutter build apk --debug --no-pub
+        run: |
+          flutter build apk \
+            --debug \
+            --flavor "$FLAVOR" \
+            --dart-define=APP_ENV="$FLAVOR" \
+            --no-pub
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
-          name: android-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          name: android-${{ env.FLAVOR }}-debug-apk
+          path: build/app/outputs/flutter-apk/app-${{ env.FLAVOR }}-debug.apk
           retention-days: 7
           if-no-files-found: error
 
       - name: Build Android App Bundle
-        if: >-
-          github.base_ref == 'staging' ||
-          github.base_ref == 'main' ||
-          github.ref == 'refs/heads/staging' ||
-          github.ref == 'refs/heads/main'
-        run: flutter build appbundle --release --no-pub
+        if: needs.configure.outputs.release_build == 'true'
+        run: |
+          flutter build appbundle \
+            --release \
+            --flavor "$FLAVOR" \
+            --dart-define=APP_ENV="$FLAVOR" \
+            --no-pub
 
       - name: Upload Android App Bundle
-        if: >-
-          github.base_ref == 'staging' ||
-          github.base_ref == 'main' ||
-          github.ref == 'refs/heads/staging' ||
-          github.ref == 'refs/heads/main'
+        if: needs.configure.outputs.release_build == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: android-release-bundle
-          path: build/app/outputs/bundle/release/app-release.aab
+          name: android-${{ env.FLAVOR }}-release-bundle
+          path: build/app/outputs/bundle/**/*.aab
           retention-days: 14
           if-no-files-found: error
 
   ios:
     name: iOS Build
-    if: >-
-      github.base_ref == 'staging' ||
-      github.base_ref == 'main' ||
-      github.ref == 'refs/heads/staging' ||
-      github.ref == 'refs/heads/main'
+    needs: configure
+
+    if: needs.configure.outputs.release_build == 'true'
+
     runs-on: macos-latest
     timeout-minutes: 40
+
+    env:
+      FLAVOR: ${{ needs.configure.outputs.flavor }}
 
     steps:
       - name: Checkout repository
@@ -119,7 +166,13 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: Build unsigned iOS application
-        run: flutter build ios --release --no-codesign --no-pub
+        run: |
+          flutter build ios \
+            --release \
+            --flavor "$FLAVOR" \
+            --dart-define=APP_ENV="$FLAVOR" \
+            --no-codesign \
+            --no-pub
 
       - name: Archive iOS application
         run: |
@@ -130,7 +183,7 @@ jobs:
       - name: Upload iOS build
         uses: actions/upload-artifact@v4
         with:
-          name: ios-unsigned-build
+          name: ios-${{ env.FLAVOR }}-unsigned-build
           path: ios-unsigned-build.zip
           retention-days: 14
           if-no-files-found: error
