@@ -1,0 +1,136 @@
+
+name: Build Validation
+
+on:
+  push:
+    branches:
+      - integration
+      - staging
+      - main
+
+  pull_request:
+    branches:
+      - integration
+      - staging
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Android Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Android APK
+        run: flutter build apk --debug --no-pub
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Build Android App Bundle
+        if: >-
+          github.base_ref == 'staging' ||
+          github.base_ref == 'main' ||
+          github.ref == 'refs/heads/staging' ||
+          github.ref == 'refs/heads/main'
+        run: flutter build appbundle --release --no-pub
+
+      - name: Upload Android App Bundle
+        if: >-
+          github.base_ref == 'staging' ||
+          github.base_ref == 'main' ||
+          github.ref == 'refs/heads/staging' ||
+          github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          retention-days: 14
+          if-no-files-found: error
+
+  ios:
+    name: iOS Build
+    if: >-
+      github.base_ref == 'staging' ||
+      github.base_ref == 'main' ||
+      github.ref == 'refs/heads/staging' ||
+      github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Verify Xcode version
+        run: xcodebuild -version
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build unsigned iOS application
+        run: flutter build ios --release --no-codesign --no-pub
+
+      - name: Archive iOS application
+        run: |
+          ditto -c -k --keepParent \
+            build/ios/iphoneos/Runner.app \
+            ios-unsigned-build.zip
+
+      - name: Upload iOS build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-unsigned-build
+          path: ios-unsigned-build.zip
+          retention-days: 14
+          if-no-files-found: error
