@@ -30,6 +30,7 @@ jobs:
 
     outputs:
       flavor: ${{ steps.config.outputs.flavor }}
+      ios_scheme: ${{ steps.config.outputs.ios_scheme }}
       release_build: ${{ steps.config.outputs.release_build }}
 
     steps:
@@ -40,15 +41,18 @@ jobs:
         run: |
           case "$TARGET_BRANCH" in
             integration)
-              FLAVOR=development
+              FLAVOR=integration
+              IOS_SCHEME=integration
               RELEASE_BUILD=false
               ;;
             staging)
               FLAVOR=staging
+              IOS_SCHEME=staging
               RELEASE_BUILD=true
               ;;
             main)
               FLAVOR=production
+              IOS_SCHEME=production
               RELEASE_BUILD=true
               ;;
             *)
@@ -58,10 +62,12 @@ jobs:
           esac
 
           echo "flavor=$FLAVOR" >> "$GITHUB_OUTPUT"
+          echo "ios_scheme=$IOS_SCHEME" >> "$GITHUB_OUTPUT"
           echo "release_build=$RELEASE_BUILD" >> "$GITHUB_OUTPUT"
 
           echo "Target branch: $TARGET_BRANCH"
           echo "Selected flavor: $FLAVOR"
+          echo "iOS scheme: $IOS_SCHEME"
 
   android:
     name: Android Build
@@ -135,13 +141,14 @@ jobs:
     name: iOS Build
     needs: configure
 
-    if: needs.configure.outputs.release_build == 'true'
+    if: github.event_name == 'pull_request' || needs.configure.outputs.release_build == 'true'
 
     runs-on: macos-latest
     timeout-minutes: 40
 
     env:
-      FLAVOR: ${{ needs.configure.outputs.flavor }}
+      IOS_SCHEME: ${{ needs.configure.outputs.ios_scheme }}
+      APP_ENV: ${{ needs.configure.outputs.flavor }}
 
     steps:
       - name: Checkout repository
@@ -169,8 +176,8 @@ jobs:
         run: |
           flutter build ios \
             --release \
-            --flavor "$FLAVOR" \
-            --dart-define=APP_ENV="$FLAVOR" \
+            --flavor "$IOS_SCHEME" \
+            --dart-define=APP_ENV="$APP_ENV" \
             --no-codesign \
             --no-pub
 
@@ -183,7 +190,7 @@ jobs:
       - name: Upload iOS build
         uses: actions/upload-artifact@v4
         with:
-          name: ios-${{ env.FLAVOR }}-unsigned-build
+          name: ios-${{ env.IOS_SCHEME }}-unsigned-build
           path: ios-unsigned-build.zip
           retention-days: 14
           if-no-files-found: error

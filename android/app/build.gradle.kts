@@ -31,10 +31,10 @@ android {
     flavorDimensions += "environment"
 
     productFlavors {
-        create("development") {
+        create("integration") {
             dimension = "environment"
-            applicationIdSuffix = ".dev"
-            versionNameSuffix = "-dev"
+            applicationIdSuffix = ".integration"
+            versionNameSuffix = "-integration"
         }
 
         create("staging") {
