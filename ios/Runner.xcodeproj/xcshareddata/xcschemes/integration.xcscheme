@@ -116,7 +116,7 @@
       buildConfiguration = "Debug-integration">
    </AnalyzeAction>
    <ArchiveAction
-      buildConfiguration = "Release-intergration"
+      buildConfiguration = "Release-integration"
       revealArchiveInOrganizer = "YES">
    </ArchiveAction>
 </Scheme>
