@@ -27,6 +27,27 @@ void main() {
     },
   );
 
+  for (final (environment, label) in [
+    (AppEnvironment.integration, 'INT'),
+    (AppEnvironment.staging, 'STG'),
+  ]) {
+    testWidgets('${environment.name} displays a $label banner', (tester) async {
+      await tester.pumpWidget(MyApp(environment: environment));
+
+      final banner = tester.widget<Banner>(find.byType(Banner));
+      expect(banner.message, label);
+    });
+  }
+
+  testWidgets('production displays no environment banner', (tester) async {
+    await tester.pumpWidget(
+      const MyApp(environment: AppEnvironment.production),
+    );
+
+    expect(find.byType(Banner), findsNothing);
+    expect(find.byType(MyHomePage), findsOneWidget);
+  });
+
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(

@@ -112,7 +112,7 @@ jobs:
             --no-pub
 
       - name: Upload Android APK
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-${{ env.FLAVOR }}-debug-apk
           path: build/app/outputs/flutter-apk/app-${{ env.FLAVOR }}-debug.apk
@@ -130,7 +130,7 @@ jobs:
 
       - name: Upload Android App Bundle
         if: needs.configure.outputs.release_build == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: android-${{ env.FLAVOR }}-release-bundle
           path: build/app/outputs/bundle/**/*.aab
@@ -188,7 +188,7 @@ jobs:
             ios-unsigned-build.zip
 
       - name: Upload iOS build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ios-${{ env.IOS_SCHEME }}-unsigned-build
           path: ios-unsigned-build.zip

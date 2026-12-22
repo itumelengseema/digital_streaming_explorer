@@ -48,7 +48,7 @@ Set both `--flavor` and `APP_ENV` to the same value from the table. For example,
 fvm flutter run --flavor staging --dart-define=APP_ENV=staging
 ```
 
-The Android application ID is `com.digitalstreaming.digital_streaming_explorer`. The iOS bundle ID is `com.digitalstreaming.digitalStreamingExplorer`. Both append `.integration` or `.staging` outside production. Each shared iOS scheme selects matching Debug, Profile and Release configurations.
+The Android application ID is `com.digitalstreaming.digital_streaming_explorer`. The iOS bundle ID is `com.digitalstreaming.digitalStreamingExplorer`. Both append `.integration` or `.staging` outside production. The default iOS Runner scheme uses integration for all actions, including archives. Select the production scheme for production archives. Integration shows an INT banner, staging shows STG and production has no banner.
 
 ### Local configuration
 
