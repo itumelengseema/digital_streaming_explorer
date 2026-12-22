@@ -1,36 +1,55 @@
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:material_ui/material_ui.dart';
 
+enum AppEnvironment {
+  integration,
+  staging,
+  production;
+
+  static AppEnvironment resolve(String name, String? flavor) {
+    if (flavor != null && name != flavor) {
+      throw StateError('APP_ENV must match the selected flavour.');
+    }
+    return values.byName(name);
+  }
+}
+
 void main() {
-  runApp(const MyApp());
+  const name = String.fromEnvironment(
+    'APP_ENV',
+    defaultValue: appFlavor ?? 'integration',
+  );
+  runApp(MyApp(environment: AppEnvironment.resolve(name, appFlavor)));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.environment});
 
-  // This widget is the root of your application.
+  final AppEnvironment environment;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        // This is the theme of your application.
-        //
-        // TRY THIS: Try running your application with "flutter run". You'll see
-        // the application has a purple toolbar. Then, without quitting the app,
-        // try changing the seedColor in the colorScheme below to Colors.green
-        // and then invoke "hot reload" (save your changes or press the "hot
-        // reload" button in a Flutter-supported IDE, or press "r" if you used
-        // the command line to start the app).
-        //
-        // Notice that the counter didn't reset back to zero; the application
-        // state is not lost during the reload. To reset the state, use hot
-        // restart instead.
-        //
-        // This works for code too, not just values: Most code changes can be
-        // tested with just a hot reload.
-        colorScheme: .fromSeed(seedColor: Colors.deepPurple),
-      ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      debugShowCheckedModeBanner: false,
+      title: environment == AppEnvironment.production
+          ? 'EpicStream'
+          : 'EpicStream (${environment.name})',
+      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+      builder: (context, child) {
+        if (environment == AppEnvironment.production) {
+          return child!;
+        }
+
+        return Banner(
+          message: environment == AppEnvironment.integration ? 'INT' : 'STG',
+          location: BannerLocation.topStart,
+          color: environment == AppEnvironment.integration
+              ? Colors.green
+              : Colors.orange,
+          child: child,
+        );
+      },
+      home: const MyHomePage(title: 'EpicStream'),
     );
   }
 }

@@ -47,5 +47,50 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# FVM Version Cache
+
+# ==========================================
+# Flutter Version Management
+# ==========================================
 .fvm/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# Testing and coverage
+# ==========================================
+coverage/
+test-results/
+
+# ==========================================
+# Android signing
+# ==========================================
+*.jks
+*.keystore
+**/key.properties
+
+# ==========================================
+# iOS signing
+# ==========================================
+*.p12
+*.p8
+*.mobileprovision
+
+# ==========================================
+# Application logs
+# ==========================================
+logs/
+
+#==========================================
+# Application environment configuration
+#==========================================
+/config/**/*.json
+*.pem
+*.key
+google-services.json
+GoogleService-Info.plist
+!/config/example.json

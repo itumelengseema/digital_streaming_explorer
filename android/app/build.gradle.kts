@@ -28,6 +28,25 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
+    flavorDimensions += "environment"
+
+    productFlavors {
+        create("integration") {
+            dimension = "environment"
+            applicationIdSuffix = ".integration"
+            versionNameSuffix = "-integration"
+        }
+
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+        }
+
+        create("production") {
+            dimension = "environment"
+        }
+    }
 
     buildTypes {
         release {

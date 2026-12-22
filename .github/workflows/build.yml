@@ -1,0 +1,196 @@
+name: Build Validation
+
+on:
+  push:
+    branches:
+      - integration
+      - staging
+      - main
+
+  pull_request:
+    branches:
+      - integration
+      - staging
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  configure:
+    name: Resolve Build Configuration
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    outputs:
+      flavor: ${{ steps.config.outputs.flavor }}
+      ios_scheme: ${{ steps.config.outputs.ios_scheme }}
+      release_build: ${{ steps.config.outputs.release_build }}
+
+    steps:
+      - name: Determine application flavor
+        id: config
+        env:
+          TARGET_BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: |
+          case "$TARGET_BRANCH" in
+            integration)
+              FLAVOR=integration
+              IOS_SCHEME=integration
+              RELEASE_BUILD=false
+              ;;
+            staging)
+              FLAVOR=staging
+              IOS_SCHEME=staging
+              RELEASE_BUILD=true
+              ;;
+            main)
+              FLAVOR=production
+              IOS_SCHEME=production
+              RELEASE_BUILD=true
+              ;;
+            *)
+              echo "Unsupported branch: $TARGET_BRANCH"
+              exit 1
+              ;;
+          esac
+
+          echo "flavor=$FLAVOR" >> "$GITHUB_OUTPUT"
+          echo "ios_scheme=$IOS_SCHEME" >> "$GITHUB_OUTPUT"
+          echo "release_build=$RELEASE_BUILD" >> "$GITHUB_OUTPUT"
+
+          echo "Target branch: $TARGET_BRANCH"
+          echo "Selected flavor: $FLAVOR"
+          echo "iOS scheme: $IOS_SCHEME"
+
+  android:
+    name: Android Build
+    needs: configure
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    env:
+      FLAVOR: ${{ needs.configure.outputs.flavor }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build Android APK
+        run: |
+          flutter build apk \
+            --debug \
+            --flavor "$FLAVOR" \
+            --dart-define=APP_ENV="$FLAVOR" \
+            --no-pub
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ env.FLAVOR }}-debug-apk
+          path: build/app/outputs/flutter-apk/app-${{ env.FLAVOR }}-debug.apk
+          retention-days: 7
+          if-no-files-found: error
+
+      - name: Build Android App Bundle
+        if: needs.configure.outputs.release_build == 'true'
+        run: |
+          flutter build appbundle \
+            --release \
+            --flavor "$FLAVOR" \
+            --dart-define=APP_ENV="$FLAVOR" \
+            --no-pub
+
+      - name: Upload Android App Bundle
+        if: needs.configure.outputs.release_build == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: android-${{ env.FLAVOR }}-release-bundle
+          path: build/app/outputs/bundle/**/*.aab
+          retention-days: 14
+          if-no-files-found: error
+
+  ios:
+    name: iOS Build
+    needs: configure
+
+    if: github.event_name == 'pull_request' || needs.configure.outputs.release_build == 'true'
+
+    runs-on: macos-latest
+    timeout-minutes: 40
+
+    env:
+      IOS_SCHEME: ${{ needs.configure.outputs.ios_scheme }}
+      APP_ENV: ${{ needs.configure.outputs.flavor }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Setup Flutter SDK
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version-file: .fvmrc
+          channel: stable
+          cache: true
+
+      - name: Verify Flutter version
+        run: flutter --version
+
+      - name: Verify Xcode version
+        run: xcodebuild -version
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Build unsigned iOS application
+        run: |
+          flutter build ios \
+            --release \
+            --flavor "$IOS_SCHEME" \
+            --dart-define=APP_ENV="$APP_ENV" \
+            --no-codesign \
+            --no-pub
+
+      - name: Archive iOS application
+        run: |
+          ditto -c -k --keepParent \
+            build/ios/iphoneos/Runner.app \
+            ios-unsigned-build.zip
+
+      - name: Upload iOS build
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios-${{ env.IOS_SCHEME }}-unsigned-build
+          path: ios-unsigned-build.zip
+          retention-days: 14
+          if-no-files-found: error
