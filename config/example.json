@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "development",
+  "TMDB_BASE_URL": "https://api.themoviedb.org/3",
+  "TMDB_IMAGE_BASE_URL": "https://image.tmdb.org/t/p",
+  "TMDB_ACCESS_TOKEN": "",
+  "ENABLE_LOGGING": "true",
+  "CONNECT_TIMEOUT_MS": "15000",
+  "RECEIVE_TIMEOUT_MS": "30000"
+}

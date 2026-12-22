@@ -84,3 +84,9 @@ test-results/
 # Application logs
 # ==========================================
 logs/
+
+#==========================================
+# Application environment configuration
+#==========================================
+/config/*.json
+!/config/example.json

@@ -1,4 +1,26 @@
-name: dependabot.yml
-on:
+version: 2
 
-jobs:
+updates:
+  # Flutter and Dart dependencies
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      time: "07:59"
+      timezone: "Africa/Johannesburg"
+    target-branch: "integration"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+
+  # GitHub Actions dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "integration"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci(deps)"
+

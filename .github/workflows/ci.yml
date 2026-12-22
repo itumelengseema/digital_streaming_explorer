@@ -57,7 +57,23 @@ jobs:
       - name: Run automated tests
         run: flutter test --coverage
 
+      - name: Check line coverage and publish summary
+        shell: bash
+        run: |
+          status=0
+          report=$(dart run tool/check_coverage.dart 2>&1) || status=$?
+          printf '%s\n' "$report"
+          {
+            echo '## Line coverage'
+            echo
+            echo '```text'
+            printf '%s\n' "$report"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"
+
       - name: Upload coverage report
+        if: ${{ !cancelled() && hashFiles('coverage/lcov.info') != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: coverage-report
