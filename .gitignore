@@ -88,5 +88,9 @@ logs/
 #==========================================
 # Application environment configuration
 #==========================================
-/config/*.json
+/config/**/*.json
+*.pem
+*.key
+google-services.json
+GoogleService-Info.plist
 !/config/example.json

@@ -1,17 +1,39 @@
+import 'package:flutter/services.dart' show appFlavor;
 import 'package:material_ui/material_ui.dart';
 
+enum AppEnvironment {
+  integration,
+  staging,
+  production;
+
+  static AppEnvironment resolve(String name, String? flavor) {
+    if (flavor != null && name != flavor) {
+      throw StateError('APP_ENV must match the selected flavour.');
+    }
+    return values.byName(name);
+  }
+}
+
 void main() {
-  runApp(const MyApp());
+  const name = String.fromEnvironment(
+    'APP_ENV',
+    defaultValue: appFlavor ?? 'integration',
+  );
+  runApp(MyApp(environment: AppEnvironment.resolve(name, appFlavor)));
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({super.key, required this.environment});
+
+  final AppEnvironment environment;
 
   // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: environment == AppEnvironment.production
+          ? 'EpicStream'
+          : 'EpicStream (${environment.name})',
       theme: ThemeData(
         // This is the theme of your application.
         //
@@ -30,7 +52,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: .fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
+      home: const MyHomePage(title: 'EpicStream'),
     );
   }
 }

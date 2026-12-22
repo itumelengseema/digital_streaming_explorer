@@ -10,9 +10,28 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
+  test(
+    'accepts matching environments and rejects invalid or mismatched names',
+    () {
+      for (final env in AppEnvironment.values) {
+        expect(AppEnvironment.resolve(env.name, env.name), env);
+      }
+      expect(
+        () => AppEnvironment.resolve('unknown', null),
+        throwsArgumentError,
+      );
+      expect(
+        () => AppEnvironment.resolve('integration', 'production'),
+        throwsStateError,
+      );
+    },
+  );
+
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+    await tester.pumpWidget(
+      const MyApp(environment: AppEnvironment.integration),
+    );
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);
