@@ -4,9 +4,19 @@ EpicStream is a Flutter app for Android and iOS. The repository and Dart package
 
 ## Run the app
 
-Install [FVM](https://fvm.app/) and the toolchain for your target platform. iOS builds require a Mac with Xcode. From the repository root, run the following commands.
+Install Git and Dart, then install [FVM](https://fvm.app/) with `dart pub global activate fvm`. Add the Pub executable directory to PATH and reopen the terminal.
+
+- **Windows** uses `%LOCALAPPDATA%\Pub\Cache\bin` by default. Enable Developer Mode if Windows blocks SDK symlinks.
+- **macOS** uses `$HOME/.pub-cache/bin`. Install Xcode and its command line tools for iOS.
+
+For Android, install Android Studio, the Android SDK and JDK 17. Accept SDK licences with `fvm flutter doctor --android-licenses` after installing the pinned SDK.
+
+Clone the repository and set up Flutter 3.50.0 from PowerShell or a macOS terminal.
 
 ```sh
+git clone https://github.com/itumelengseema/digital_streaming_explorer.git
+cd digital_streaming_explorer
+git switch integration
 fvm install
 fvm flutter --version
 fvm flutter pub get --enforce-lockfile
@@ -38,17 +48,37 @@ Set both `--flavor` and `APP_ENV` to the same value from the table. For example,
 fvm flutter run --flavor staging --dart-define=APP_ENV=staging
 ```
 
-In IntelliJ IDEA, point the Flutter SDK to the project's `.fvm/flutter_sdk` directory. Under **Run → Edit Configurations**, create a Flutter configuration for each environment. Use `lib/main.dart` as the Dart entrypoint. For integration, set **Build flavor** to `integration` and **Additional run args** to `--dart-define=APP_ENV=integration`. Substitute the matching value for staging and production.
+The Android application ID is `com.digitalstreaming.digital_streaming_explorer`. The iOS bundle ID is `com.digitalstreaming.digitalStreamingExplorer`. Both append `.integration` or `.staging` outside production. Each shared iOS scheme selects matching Debug, Profile and Release configurations.
+
+### Local configuration
+
+Dart reads `APP_ENV` at compile time. It defaults to the selected flavour, then to integration if no flavour is set. Startup rejects unknown or mismatched values. The app currently needs no credentials. Only `APP_ENV` is consumed from [the template](config/example.json).
+
+For file-based defines, copy the template with `Copy-Item config/example.json config/integration.json` in PowerShell or `cp config/example.json config/integration.json` on macOS. Run the following command.
+
+```sh
+fvm flutter run --flavor integration --dart-define-from-file=config/integration.json
+```
+
+Keep the tracked template free of credentials. Other JSON files under `config/` are ignored. Values compiled into a client can be extracted. Keep private keys and privileged tokens on the server.
+
+### IntelliJ IDEA
+
+Install the Flutter and Dart plugins. Open the repository root and select `.fvm/flutter_sdk` as the Flutter SDK. Use its bundled Dart SDK. The shared configurations in [.run](.run/) use project-relative paths. **EpicStream INT**, **EpicStream STG** and **EpicStream PROD** launch the corresponding flavour with a matching define. **EpicStream Checks** runs the quality checks without a device.
 
 ## Check a change locally
 
-Run these checks from the repository root before pushing.
+Run `fvm dart tool/check.dart` before pushing. It stops with a non-zero exit code on the first failure. To reproduce individual steps, run these commands in order.
 
 ```sh
-fvm dart format --output=none --set-exit-if-changed lib test
-fvm flutter analyze --fatal-infos --fatal-warnings
-fvm flutter test --coverage && fvm dart run tool/check_coverage.dart
+fvm flutter pub get --enforce-lockfile
+fvm dart format --output=none --set-exit-if-changed lib test tool
+fvm flutter analyze --no-pub --fatal-infos --fatal-warnings
+fvm flutter test --no-pub --coverage
+fvm dart tool/check_coverage.dart
 ```
+
+Run `fvm flutter test test/widget_test.dart` for a focused test. Regenerate coverage with the full suite before checking the threshold.
 
 The [coverage checker](tool/check_coverage.dart) divides covered lines by executable lines across the files in `coverage/lcov.info`. The minimum is **90%**. A missing report or a report with zero executable lines also fails the check. If coverage falls short, use the LCOV report to identify missing test cases.
 
@@ -59,3 +89,22 @@ The [coverage checker](tool/check_coverage.dart) divides covered lines by execut
 [Build Validation](.github/workflows/build.yml) produces a debug APK for every supported target. Pull requests also build an unsigned iOS release. Staging and production builds include an Android App Bundle and an unsigned iOS release on pushes as well. A push to `integration` skips the iOS job. Signing for distribution is a separate step.
 
 Reference the relevant issues in the PR description and check the results for the latest commit before merging.
+
+## Build locally
+
+After installing locked dependencies, run these Android commands on Windows or macOS.
+
+```sh
+fvm flutter build apk --debug --flavor integration --dart-define=APP_ENV=integration --no-pub
+fvm flutter build appbundle --release --flavor staging --dart-define=APP_ENV=staging --no-pub
+```
+
+Find the APK under `build/app/outputs/flutter-apk/` and bundles under `build/app/outputs/bundle/`. Release builds currently use debug signing for validation only.
+
+On macOS with Xcode, validate an unsigned iOS release with the following command. Replace both environment values together to validate another scheme.
+
+```sh
+fvm flutter build ios --release --flavor production --dart-define=APP_ENV=production --no-codesign --no-pub
+```
+
+The iOS workflow packages `build/ios/iphoneos/Runner.app` as a ZIP. Both workflows support manual runs from Actions. Select integration, staging or main for Build Validation. Neither workflow deploys to a store.
