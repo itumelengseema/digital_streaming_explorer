@@ -6,7 +6,7 @@ void main(List<String> args) {
 
   if (threshold == null ||
       !threshold.isFinite ||
-      threshold < 0 ||
+      threshold < 90 ||
       threshold > 100) {
     stderr.writeln('Invalid coverage threshold.');
     exitCode = 1;

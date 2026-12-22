@@ -7,10 +7,18 @@ Future<void> main() async {
   final suffix = Platform.isWindows ? '.bat' : '';
   const checks = [
     ['flutter', 'pub', 'get', '--enforce-lockfile'],
-    ['dart', 'format', '--output=none', '--set-exit-if-changed', 'lib', 'test'],
+    [
+      'dart',
+      'format',
+      '--output=none',
+      '--set-exit-if-changed',
+      'lib',
+      'test',
+      'tool',
+    ],
     ['flutter', 'analyze', '--no-pub', '--fatal-infos', '--fatal-warnings'],
     ['flutter', 'test', '--no-pub', '--coverage'],
-    ['dart', 'run', 'tool/check_coverage.dart'],
+    ['dart', 'tool/check_coverage.dart'],
   ];
 
   for (final (index, command) in checks.indexed) {
@@ -35,7 +43,7 @@ Future<void> main() async {
       if (result != 0) {
         stderr.writeln('\nStopped at ${command.take(2).join(' ')}.');
         if (command[1] == 'format') {
-          stderr.writeln('To format, run "fvm dart format lib test".');
+          stderr.writeln('To format, run "fvm dart format lib test tool".');
         }
         exitCode = result;
         return;
