@@ -1,14 +1,16 @@
+import 'package:digital_streaming_explorer/app/config/app_config_provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/enums/app_environment.dart';
 
-class EpicStreamApp extends StatelessWidget {
-  const EpicStreamApp({super.key, required this.environment});
+class EpicStreamApp extends ConsumerWidget {
+  const EpicStreamApp({super.key});
 
-  final AppEnvironment environment;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final environment = ref.watch(appConfigProvider).environment;
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: environment == AppEnvironment.production
