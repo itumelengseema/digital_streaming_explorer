@@ -10,7 +10,7 @@ class EpicStreamApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = ref.watch(appRouterProvider);
+    ref.watch(appRouterProvider);
     final environment = ref.watch(appConfigProvider).environment;
 
     final isProduction = environment == AppEnvironment.production;
@@ -29,6 +29,7 @@ class EpicStreamApp extends ConsumerWidget {
                 message: isIntegration ? 'INT' : 'STG',
                 location: BannerLocation.topStart,
                 color: isIntegration ? Colors.green : Colors.orange,
+                shadow: const BoxShadow(),
               );
             },
     );
