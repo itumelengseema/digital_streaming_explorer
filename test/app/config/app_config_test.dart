@@ -18,16 +18,18 @@ void main() {
         });
       }
 
-      test('accepts a valid environment when flavour is null', () {
-        // Arrange
-        const name = 'integration';
+      for (final environment in AppEnvironment.values) {
+        test('accepts ${environment.name} when flavour is null', () {
+          // Arrange
+          final name = environment.name;
 
-        // Act
-        final config = AppConfig.fromEnvironment(name, null);
+          // Act
+          final config = AppConfig.fromEnvironment(name, null);
 
-        // Assert
-        expect(config.environment, AppEnvironment.integration);
-      });
+          // Assert
+          expect(config.environment, environment);
+        });
+      }
 
       test('throws ArgumentError for an unknown environment', () {
         expect(
@@ -36,12 +38,24 @@ void main() {
         );
       });
 
-      test('throws StateError when flavour does not match', () {
+      test('rejects an unknown environment even when flavour matches', () {
         expect(
-          () => AppConfig.fromEnvironment('integration', 'production'),
-          throwsStateError,
+          () => AppConfig.fromEnvironment('unknown', 'unknown'),
+          throwsArgumentError,
         );
       });
+
+      for (final environment in AppEnvironment.values) {
+        for (final flavour in AppEnvironment.values) {
+          if (environment == flavour) continue;
+          test('rejects ${environment.name} with ${flavour.name} flavour', () {
+            expect(
+              () => AppConfig.fromEnvironment(environment.name, flavour.name),
+              throwsStateError,
+            );
+          });
+        }
+      }
     });
   });
 }
