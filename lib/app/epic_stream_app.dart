@@ -10,17 +10,16 @@ class EpicStreamApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(appRouterProvider);
+    final router = ref.watch(appRouterProvider);
     final environment = ref.watch(appConfigProvider).environment;
 
     final isProduction = environment == AppEnvironment.production;
     final isIntegration = environment == AppEnvironment.integration;
 
-    return MaterialApp(
+    return MaterialApp.router(
+      routerConfig: router,
       debugShowCheckedModeBanner: false,
-      title: environment == AppEnvironment.production
-          ? 'EpicStream'
-          : 'EpicStream (${environment.name})',
+      title: isProduction ? 'EpicStream' : 'EpicStream (${environment.name})',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       builder: isProduction
           ? null
@@ -30,6 +29,7 @@ class EpicStreamApp extends ConsumerWidget {
                 location: BannerLocation.topStart,
                 color: isIntegration ? Colors.green : Colors.orange,
                 shadow: const BoxShadow(),
+                child: child,
               );
             },
     );

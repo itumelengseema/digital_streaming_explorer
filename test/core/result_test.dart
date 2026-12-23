@@ -19,8 +19,8 @@ void main() {
     });
 
     test('supports success and failure pattern matching', () {
-      const Results<int> success = Success(7);
-      const Results<int> failure = Failure(AppError.notFound);
+      const Result<int> success = Success(7);
+      const Result<int> failure = Failure(AppError.notFound);
 
       final successMessage = switch (success) {
         Success<int>(data: final data) => 'value:$data',

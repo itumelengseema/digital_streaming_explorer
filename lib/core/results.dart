@@ -1,15 +1,15 @@
 import 'package:digital_streaming_explorer/core/enums/app_error.dart';
 
-sealed class Results<T> {
-  const Results();
+sealed class Result<T> {
+  const Result();
 }
 
-final class Success<T> extends Results<T> {
+final class Success<T> extends Result<T> {
   final T data;
   const Success(this.data);
 }
 
-final class Failure<T> extends Results<T> {
+final class Failure<T> extends Result<T> {
   const Failure(this.error);
   final AppError error;
 }
