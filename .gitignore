@@ -94,3 +94,4 @@ logs/
 google-services.json
 GoogleService-Info.plist
 !/config/example.json
+/lib/l10n/generated/

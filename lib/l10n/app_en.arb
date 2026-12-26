@@ -1,0 +1,28 @@
+{
+  "@@locale": "en",
+
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Navigation label for the home screen."
+  },
+
+  "navSearch": "Search",
+  "@navSearch": {
+    "description": "Navigation label for the search screen."
+  },
+
+  "navWatchlist": "Watchlist",
+  "@navWatchlist": {
+    "description": "Navigation label for saved movies and series."
+  },
+
+  "navAccount": "Account",
+  "@navAccount": {
+    "description": "Navigation label for the user's account."
+  },
+
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button label for retrying a failed operation."
+  }
+}
