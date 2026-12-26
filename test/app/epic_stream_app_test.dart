@@ -37,6 +37,21 @@ void main() {
     }
 
     group('Localisation', () {
+      testWidgets('registers the UI delegates used by material_ui', (
+        tester,
+      ) async {
+        await pumpApp(
+          tester,
+          config: const AppConfig(environment: AppEnvironment.integration),
+        );
+
+        final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+        expect(
+          app.localizationsDelegates,
+          containsAll(GlobalMaterialLocalizations.delegates),
+        );
+      });
+
       for (final locale in const [Locale('en'), Locale('fr', 'FR')]) {
         testWidgets('resolves $locale to the English catalogue', (
           tester,
