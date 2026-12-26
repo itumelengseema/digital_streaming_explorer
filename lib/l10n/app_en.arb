@@ -1,0 +1,23 @@
+{
+  "@@locale": "en",
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Navigation label for the main discovery screen."
+  },
+  "navSearch": "Search",
+  "@navSearch": {
+    "description": "Navigation label for finding movies and series."
+  },
+  "navWatchlist": "Watchlist",
+  "@navWatchlist": {
+    "description": "Navigation label for titles saved to watch later."
+  },
+  "navAccount": "Account",
+  "@navAccount": {
+    "description": "Navigation label for the user's account."
+  },
+  "retry": "Retry",
+  "@retry": {
+    "description": "Button that repeats a failed action."
+  }
+}
