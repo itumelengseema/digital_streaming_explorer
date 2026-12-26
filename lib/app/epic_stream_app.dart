@@ -19,7 +19,12 @@ class EpicStreamApp extends ConsumerWidget {
 
     return MaterialApp.router(
       routerConfig: router,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      // Flutter 3.50 generates legacy UI delegates. Use material_ui's set
+      // so Material and Cupertino controls follow new catalogue locales.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       title: isProduction ? 'EpicStream' : 'EpicStream (${environment.name})',
