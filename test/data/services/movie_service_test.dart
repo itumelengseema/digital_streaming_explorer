@@ -4,6 +4,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/network.dart';
+
 void main() {
   group('MovieService', () {
     test('retains its injected Dio client', () {
@@ -16,13 +18,14 @@ void main() {
     });
 
     test('provider resolves with the Dio provider dependency', () {
-      final container = ProviderContainer.test();
+      final container = networkContainer();
       addTearDown(container.dispose);
 
       final service = container.read(movieServiceProvider);
 
       expect(service, isA<MovieService>());
       expect(service.dio, isA<Dio>());
+      expect(service.dio, same(container.read(dioProvider)));
     });
 
     test('uses an overridden Dio instance', () {

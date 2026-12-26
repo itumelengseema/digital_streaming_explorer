@@ -52,15 +52,73 @@ The Android application ID is `com.digitalstreaming.digital_streaming_explorer`.
 
 ### Local configuration
 
-Dart reads `APP_ENV` at compile time. It defaults to the selected flavour, then to integration if no flavour is set. Startup rejects unknown or mismatched values. The app currently needs no credentials. Only `APP_ENV` is consumed from [the template](config/example.json).
+EpicStream uses compile-time environment variables to configure
+the application and TMDB API client.
 
-For file-based defines, copy the template with `Copy-Item config/example.json config/integration.json` in PowerShell or `cp config/example.json config/integration.json` on macOS. Run the following command.
+#### 1. Create your local configuration
 
-```sh
+Copy the configuration template for your environment.
+
+**Windows (PowerShell)**
+
+```powershell
+Copy-Item config/example.json config/integration.json
+```
+
+**macOS / Linux**
+
+```bash
+cp config/example.json config/integration.json
+```
+
+#### 2. Configure TMDB credentials
+
+1. Create a [TMDB account](https://www.themoviedb.org/).
+2. Navigate to [API settings](https://www.themoviedb.org/settings/api).
+3. Obtain your API Read Access Token.
+4. Set `TMDB_ACCESS_TOKEN` in your local configuration file.
+
+Supply the raw token without the `Bearer` prefix.
+The authentication interceptor adds it automatically.
+
+#### Configuration reference
+
+| Variable | Description | Example |
+|---|---|---|
+| `APP_ENV` | Application environment | `integration` |
+| `TMDB_BASE_URL` | TMDB API base URL | `https://api.themoviedb.org/3` |
+| `TMDB_IMAGE_BASE_URL` | TMDB image base URL | `https://image.tmdb.org/t/p` |
+| `TMDB_ACCESS_TOKEN` | TMDB API Read Access Token | Required for API requests |
+| `ENABLE_LOGGING` | Enable redacted network logging | `true` |
+| `CONNECT_TIMEOUT_MS` | Connection timeout in milliseconds | `15000` |
+| `RECEIVE_TIMEOUT_MS` | Receive timeout in milliseconds | `30000` |
+
+#### 3. Run the application
+
+```bash
 fvm flutter run --flavor integration --dart-define-from-file=config/integration.json
 ```
 
-Keep the tracked template free of credentials. Other JSON files under `config/` are ignored. Values compiled into a client can be extracted. Keep private keys and privileged tokens on the server.
+Use the corresponding configuration file for staging and
+production. The `APP_ENV` value must match the selected flavour.
+
+#### Credential security
+
+- Never commit real credentials to version control.
+- Keep `config/example.json` free of credentials.
+- Local environment JSON files are excluded through `.gitignore`.
+- Network logging is restricted to non-production debug builds.
+- Sensitive request and response information is excluded from logs.
+
+Compile-time configuration does not guarantee credential secrecy.
+Values embedded in a distributed mobile application can be
+extracted. Privileged credentials must remain on a trusted server.
+
+#### Testing
+
+Automated networking tests use fake credentials and an in-memory
+HTTP adapter. A real TMDB access token is unnecessary for running
+the test suite.
 
 ### IntelliJ IDEA
 
