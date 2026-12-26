@@ -1,5 +1,6 @@
 import 'package:digital_streaming_explorer/app/config/app_config_provider.dart';
 import 'package:digital_streaming_explorer/app/router/app_router.dart';
+import 'package:digital_streaming_explorer/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +19,8 @@ class EpicStreamApp extends ConsumerWidget {
 
     return MaterialApp.router(
       routerConfig: router,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       title: isProduction ? 'EpicStream' : 'EpicStream (${environment.name})',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
