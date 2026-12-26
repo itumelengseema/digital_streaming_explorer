@@ -2,6 +2,7 @@ import 'package:digital_streaming_explorer/app/config/app_config.dart';
 import 'package:digital_streaming_explorer/app/config/app_config_provider.dart';
 import 'package:digital_streaming_explorer/app/epic_stream_app.dart';
 import 'package:digital_streaming_explorer/core/enums/app_environment.dart';
+import 'package:digital_streaming_explorer/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,7 +12,7 @@ import '../helpers/pump_app.dart';
 void main() {
   group('EpicStreamApp', () {
     for (final environment in AppEnvironment.values) {
-      testWidgets('uses injected ${environment.name} configuration', (
+      testWidgets('renders home with ${environment.name} config', (
         tester,
       ) async {
         final config = AppConfig(environment: environment);
@@ -19,6 +20,7 @@ void main() {
         await pumpApp(tester, config: config);
 
         expect(tester.takeException(), isNull);
+        expect(find.text('EpicStream'), findsOneWidget);
         final container = ProviderScope.containerOf(
           tester.element(find.byType(EpicStreamApp)),
         );
@@ -33,6 +35,33 @@ void main() {
         expect(app.debugShowCheckedModeBanner, isFalse);
       });
     }
+
+    group('Localisation', () {
+      for (final locale in const [Locale('en'), Locale('fr', 'FR')]) {
+        testWidgets('resolves $locale to the English catalogue', (
+          tester,
+        ) async {
+          final dispatcher = tester.platformDispatcher;
+          addTearDown(dispatcher.clearLocalesTestValue);
+          dispatcher.localesTestValue = [locale];
+
+          await pumpApp(
+            tester,
+            config: const AppConfig(environment: AppEnvironment.production),
+          );
+          await tester.pumpAndSettle();
+
+          final context = tester.element(find.text('EpicStream'));
+          expect(Localizations.localeOf(context), const Locale('en'));
+          final messages = AppLocalizations.of(context);
+          expect(messages.navHome, 'Home');
+          expect(messages.navSearch, 'Search');
+          expect(messages.navWatchlist, 'Watchlist');
+          expect(messages.navAccount, 'Account');
+          expect(messages.retry, 'Retry');
+        });
+      }
+    });
 
     group('Environment banners', () {
       testWidgets('displays INT banner for integration', (tester) async {
