@@ -20,6 +20,7 @@ git switch integration
 fvm install
 fvm flutter --version
 fvm flutter pub get --enforce-lockfile
+fvm flutter gen-l10n
 fvm flutter doctor
 fvm flutter devices
 ```
@@ -66,25 +67,47 @@ Keep the tracked template free of credentials. Other JSON files under `config/` 
 
 Install the Flutter and Dart plugins. Open the repository root and select `.fvm/flutter_sdk` as the Flutter SDK. Use its bundled Dart SDK. The shared configurations in [.run](.run/) use project-relative paths. **EpicStream INT**, **EpicStream STG** and **EpicStream PROD** launch the corresponding flavour with a matching define. **EpicStream Checks** runs the quality checks without a device.
 
+## Localisation
+
+EpicStream v0.1 ships in English. The device selects the language. If none of its languages match, Flutter uses the first supported locale. [`l10n.yaml`](l10n.yaml) keeps English first even when another language sorts before it.
+
+**Add a message.** In [`app_en.arb`](lib/l10n/app_en.arb), add a lowerCamelCase key and an `@` entry that describes where the text appears. For example, the following entries define a navigation label.
+
+```json
+{
+  "navHome": "Home",
+  "@navHome": {
+    "description": "Navigation label for the main discovery screen."
+  }
+}
+```
+
+**Add a locale.** Copy the template to `lib/l10n/app_<language>.arb`. For example, an Afrikaans catalogue would be `app_af.arb` with `"@@locale": "af"`. Translate the message values and keep the keys and placeholders unchanged. Add a widget test for the new device locale and declare the language in the iOS Runner project’s Localizations settings.
+
+**Regenerate** with `fvm flutter gen-l10n` after editing any catalogue. Commit the ARB files. Flutter writes the ignored Dart files to `lib/l10n/generated/`. The generated delegates and locale list are already registered in `EpicStreamApp`.
+
+In a widget below `MaterialApp.router`, import `package:digital_streaming_explorer/l10n/generated/app_localizations.dart` and read `AppLocalizations.of(context).navHome` for the label. Keep the GoRouter name `home` and path `/` stable across languages.
+
 ## Check a change locally
 
 Run `fvm dart tool/check.dart` before pushing. It stops with a non-zero exit code on the first failure. To reproduce individual steps, run these commands in order.
 
 ```sh
 fvm flutter pub get --enforce-lockfile
+fvm flutter gen-l10n
 fvm dart format --output=none --set-exit-if-changed lib test tool
 fvm flutter analyze --no-pub --fatal-infos --fatal-warnings
 fvm flutter test --no-pub --coverage
 fvm dart tool/check_coverage.dart
 ```
 
-Run `fvm flutter test test/widget_test.dart` for a focused test. Regenerate coverage with the full suite before checking the threshold.
+Run `fvm flutter test test/app/epic_stream_app_test.dart` for a focused test. Regenerate coverage with the full suite before checking the threshold.
 
 The [coverage checker](tool/check_coverage.dart) divides covered lines by executable lines across the files in `coverage/lcov.info`. The minimum is **90%**. A missing report or a report with zero executable lines also fails the check. If coverage falls short, use the LCOV report to identify missing test cases.
 
 ## Review a pull request
 
-[Continuous Integration](.github/workflows/ci.yml) installs the locked dependencies using the pinned SDK, checks formatting and static analysis, then runs the tests. After the tests pass, open **Actions → Continuous Integration → the run → Summary** to see line coverage. GitHub retains the `coverage-report` artifact for 14 days when the report is available, including when coverage falls below the minimum.
+[Continuous Integration](.github/workflows/ci.yml) installs the locked dependencies using the pinned SDK, generates the catalogue, checks formatting and static analysis, then runs the tests. After the tests pass, open **Actions → Continuous Integration → the run → Summary** to see line coverage. GitHub retains the `coverage-report` artifact for 14 days when the report is available, including when coverage falls below the minimum.
 
 [Build Validation](.github/workflows/build.yml) produces a debug APK for every supported target. Pull requests also build an unsigned iOS release. Staging and production builds include an Android App Bundle and an unsigned iOS release on pushes as well. A push to `integration` skips the iOS job. Signing for distribution is a separate step.
 
