@@ -7,6 +7,7 @@ Future<void> main() async {
   final suffix = Platform.isWindows ? '.bat' : '';
   const checks = [
     ['flutter', 'pub', 'get', '--enforce-lockfile'],
+    ['flutter', 'gen-l10n'],
     [
       'dart',
       'format',
