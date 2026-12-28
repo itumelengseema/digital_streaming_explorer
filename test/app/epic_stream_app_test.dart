@@ -1,6 +1,7 @@
 import 'package:digital_streaming_explorer/app/config/app_config.dart';
 import 'package:digital_streaming_explorer/app/config/app_config_provider.dart';
 import 'package:digital_streaming_explorer/app/epic_stream_app.dart';
+import 'package:digital_streaming_explorer/app/router/app_router.dart';
 import 'package:digital_streaming_explorer/core/enums/app_environment.dart';
 import 'package:digital_streaming_explorer/l10n/generated/app_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,8 +33,7 @@ void main() {
               : 'EpicStream (${environment.name})',
         );
         expect(app.debugShowCheckedModeBanner, isFalse);
-        await tester.pumpAndSettle();
-        expect(find.text('EpicStream'), findsOneWidget);
+        expect(app.routerConfig, same(container.read(appRouterProvider)));
       });
     }
 
@@ -114,7 +114,7 @@ void main() {
           );
           await tester.pumpAndSettle();
 
-          final context = tester.element(find.text('EpicStream'));
+          final context = tester.element(find.byType(Navigator));
           expect(Localizations.localeOf(context), const Locale('en'));
 
           final messages = AppLocalizations.of(context);

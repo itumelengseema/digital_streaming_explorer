@@ -120,6 +120,10 @@ Automated networking tests use fake credentials and an in-memory
 HTTP adapter. A real TMDB access token is unnecessary for running
 the test suite.
 
+### Feature flags
+
+See [Local feature flags](docs/feature-flags.md) to enable or disable Watchlist, test route redirects and add a new flag.
+
 ### IntelliJ IDEA
 
 Install the Flutter and Dart plugins. Open the repository root and select `.fvm/flutter_sdk` as the Flutter SDK. Use its bundled Dart SDK. The shared configurations in [.run](.run/) use project-relative paths. **EpicStream INT**, **EpicStream STG** and **EpicStream PROD** launch the corresponding flavour with a matching define. **EpicStream Checks** runs the quality checks without a device.
