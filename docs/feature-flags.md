@@ -1,5 +1,7 @@
 # Local feature flags
 
+[Back to EpicStream](../README.md)
+
 A feature flag is an on/off switch in code. EpicStream uses flags to try a feature in one environment while keeping it hidden in another. This lets developers test both behaviours without removing the feature.
 
 For example, switch off Watchlist and its button disappears from Home. Someone might still open a saved link to `/watchlist`. The router sends them to Home instead.
@@ -98,12 +100,12 @@ test('makes Watchlist unavailable when disabled', () {
 
 The [routing tests](../test/app/router/app_router_test.dart) read `appRouterProvider` from the overridden container. They use GoRouter's `findMatch` and `redirect` to check the final address without building a screen. Enabled links keep their query parameters. Disabled links go to Home.
 
-Run these commands from the repository root after [setting up Flutter](../README.md#run-the-app).
+Run these commands from the repository root after [setting up Flutter](getting-started.md).
 
 ```sh
-fvm flutter test test/app/config/feature_flags_test.dart test/app/config/feature_flags_provider_test.dart
-fvm flutter test test/core/enums/app_route_test.dart test/app/config/route_availability_test.dart
-fvm flutter test test/app/router/app_router_test.dart
+fvm flutter test --no-pub test/app/config/feature_flags_test.dart test/app/config/feature_flags_provider_test.dart
+fvm flutter test --no-pub test/core/enums/app_route_test.dart test/app/config/route_availability_test.dart
+fvm flutter test --no-pub test/app/router/app_router_test.dart
 ```
 
 ## Add a flag (hypothetical Trailers example)
@@ -154,7 +156,7 @@ Everything in this section is hypothetical. EpicStream does not currently have T
    ),
    ```
 
-5. **Show the button only when available.** Add a `navTrailers` message to `lib/l10n/app_en.arb` and [regenerate the localised messages](../README.md#generating-localisation-files). In `lib/features/home/views/home_screen.dart`, use the existing `flags` and `l10n` variables in the list of children.
+5. **Show the button only when available.** Add a `navTrailers` message to `lib/l10n/app_en.arb` and [regenerate the localised messages](localisation.md#generating-localisation-files). In `lib/features/home/views/home_screen.dart`, use the existing `flags` and `l10n` variables in the list of children.
 
    ```dart
    if (AppRoute.trailers.isAvailable(flags))
