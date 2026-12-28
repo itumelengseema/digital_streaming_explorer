@@ -7,7 +7,7 @@ extension RouteAvailability on AppRoute {
       AppRoute.home => true,
       AppRoute.search => true,
       AppRoute.watchlist => flags.watchlistEnabled,
-      AppRoute.account => false,
+      AppRoute.account => true,
     };
   }
 }

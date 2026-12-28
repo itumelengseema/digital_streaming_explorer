@@ -36,7 +36,7 @@ flowchart TD
 4. [AppRoute](../lib/core/enums/app_route.dart) defines each destination's name and path. [RouteAvailability](../lib/app/config/route_availability.dart) is a Dart extension. It adds the method `isAvailable(flags)` to each route. For Watchlist, the method returns `flags.watchlistEnabled`.
 5. [HomeScreen](../lib/features/home/views/home_screen.dart) and [appRouterProvider](../lib/app/router/app_router.dart) both watch `featureFlagsProvider`. Home includes the button only when `AppRoute.watchlist.isAvailable(flags)` is true. GoRouter checks the same rule in the Watchlist route's `redirect` callback. Returning `null` allows navigation. Returning `AppRoute.home.path` sends the user to `/`.
 
-**Known Account discrepancy.** The extension currently returns `false` for Account even though Home shows its button and the router allows access. The availability tests expect Account to stay available in both Watchlist states. Account has no feature flag.
+Account has no feature flag and stays available whether Watchlist is enabled or disabled.
 
 ## Enable or disable Watchlist locally
 
