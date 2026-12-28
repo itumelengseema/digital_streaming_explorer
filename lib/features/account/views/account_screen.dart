@@ -7,6 +7,6 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10 = AppLocalizations.of(context);
-    return Center(child: Text(l10.navAccount),);
+    return Center(child: Text(l10.navAccount));
   }
 }

@@ -18,16 +18,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoute.home.path,
         name: AppRoute.home.name,
-        builder: (context, state) => const Scaffold(
-          body: HomeScreen(),
-        ),
+        builder: (context, state) => const Scaffold(body: HomeScreen()),
       ),
       GoRoute(
         path: AppRoute.search.path,
         name: AppRoute.search.name,
-        builder: (context, state) => const Scaffold(
-          body: SearchScreen(),
-        ),
+        builder: (context, state) => const Scaffold(body: SearchScreen()),
       ),
       GoRoute(
         path: AppRoute.watchlist.path,
@@ -39,16 +35,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
           return null;
         },
-        builder: (context, state) => const Scaffold(
-          body: WatchlistScreen(),
-        ),
+        builder: (context, state) => const Scaffold(body: WatchlistScreen()),
       ),
       GoRoute(
         path: AppRoute.account.path,
         name: AppRoute.account.name,
-        builder: (context, state) => const Scaffold(
-          body: AccountScreen(),
-        ),
+        builder: (context, state) => const Scaffold(body: AccountScreen()),
       ),
     ],
   );

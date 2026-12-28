@@ -5,16 +5,13 @@ class FeatureFlags {
 
   final bool watchlistEnabled;
 
-  factory FeatureFlags.forEnvironment(AppEnvironment environment){
-    return switch(environment){
+  factory FeatureFlags.forEnvironment(AppEnvironment environment) {
+    return switch (environment) {
+      AppEnvironment.integration => FeatureFlags(watchlistEnabled: true),
 
+      AppEnvironment.staging => FeatureFlags(watchlistEnabled: true),
 
-      AppEnvironment.integration =>  FeatureFlags(watchlistEnabled: true),
-
-      AppEnvironment.staging =>  FeatureFlags(watchlistEnabled: true),
-
-      AppEnvironment.production =>  FeatureFlags(watchlistEnabled: true),
-      };
-    }
+      AppEnvironment.production => FeatureFlags(watchlistEnabled: true),
+    };
   }
-
+}
